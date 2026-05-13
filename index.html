@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zatiki on Titan: Shingeki no Matematika</title>
+    <style>
+        :root { --enemy-color: #e74c3c; --player-color: #2ecc71; --gold: #f1c40f; }
+        body { 
+            font-family: 'Courier New', Courier, monospace; 
+            background-color: #0b0b16; color: white; 
+            display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; min-height: 100vh; margin: 0; padding: 10px;
+            position: relative;
+        }
+
+        .credits-corner {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: right;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .screen { display: none; width: 95%; max-width: 900px; text-align: center; }
+        #home-screen { display: block; background: rgba(20, 20, 30, 0.95); padding: 2rem; border-radius: 20px; border: 5px solid #533535; }
+        
+        .instructions { 
+            background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; 
+            margin: 20px 0; border-left: 5px solid var(--gold); text-align: left; 
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+        .instructions h3 { margin-top: 0; color: var(--gold); font-size: 1.5rem; }
+        .instructions ul { margin-bottom: 0; }
+
+        .menu-btn { 
+            display: block; width: 100%; padding: 15px; margin: 10px 0; 
+            font-size: 1.1rem; cursor: pointer; background: #533535; color: white; 
+            border: 2px solid #e74c3c; border-radius: 10px; transition: 0.3s; font-weight: bold;
+        }
+        .menu-btn:hover { background: #e74c3c; transform: scale(1.02); }
+
+        #battle-screen { background: rgba(15, 15, 25, 0.98); padding: 1.5rem; border-radius: 15px; border: 4px solid #533535; }
+        #timer-container { font-size: 2rem; font-weight: bold; color: var(--gold); margin-bottom: 10px; }
+
+        .battle-header { display: flex; justify-content: space-between; gap: 15px; }
+        .character { width: 48%; }
+        .char-img { 
+            width: 100%; height: 325px; object-fit: cover; object-position: top center; 
+            border: 3px solid white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); 
+        }
+        
+        .hp-bar { width: 100%; height: 18px; background: #333; border: 2px solid #fff; border-radius: 10px; overflow: hidden; margin-top: 5px; }
+        .hp-fill { height: 100%; transition: width 0.5s ease; width: 100%; }
+        #hp-player { background: var(--player-color); }
+        #hp-enemy { background: var(--enemy-color); }
+
+        .arena { 
+            display: flex; align-items: center; justify-content: space-around; 
+            margin: 15px 0; font-size: 3rem; background: rgba(0,0,0,0.5); 
+            padding: 15px; border-radius: 15px; border: 2px solid #3498db; min-height: 110px; 
+        }
+        .fraccion { display: inline-flex; flex-direction: column; align-items: center; }
+        .divisor { border-top: 5px solid white; width: 110%; margin: 3px 0; }
+        .vs { color: var(--gold); font-size: 1.5rem; font-weight: bold; }
+
+        .controls { display: flex; flex-direction: column; gap: 15px; align-items: center; }
+        .main-controls { display: flex; gap: 20px; justify-content: center; }
+        .btn-choice { background: #1a1a2e; color: white; border: 3px solid #3498db; padding: 10px 35px; font-size: 2.2rem; cursor: pointer; border-radius: 12px; }
+        .btn-back { background: #333; color: #ccc; border: 1px solid #666; padding: 8px 20px; font-size: 1rem; cursor: pointer; border-radius: 8px; margin-top: 10px; }
+        
+        #msg { height: 40px; margin-top: 15px; font-size: 1.3rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+
+        #result-screen { background: rgba(10, 10, 20, 0.95); padding: 3rem; border-radius: 20px; border: 5px solid var(--gold); }
+        #result-title { font-size: 3rem; margin-bottom: 20px; }
+
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-15px); } 75% { transform: translateX(15px); } }
+    </style>
+</head>
+<body>
+
+    <div class="credits-corner">
+        2026.04.21. Asierrek eginda Luis Briñasentzat
+    </div>
+
+    <div id="home-screen" class="screen">
+        <h1 style="color: #e74c3c; margin-bottom: 5px;">ZATIKI ON TITAN</h1>
+        <div class="instructions">
+            <h3>NOLA JOKATU:</h3>
+            <ul>
+                <li>Konparatu bi balioak: <b>Zatikiak</b> eta <b>zenbaki hamartarrak</b>.</li>
+                <li>Sakatu botoia: <b>&lt;</b> (txikiagoa), <b>=</b> (berdina) edo <b>&gt;</b> (handiagoa).</li>
+                <li>Asmatzen baduzu, titana kolpatuko duzu. Huts egiten baduzu, Erenek bizitza galduko du.</li>
+                <li><b>4. Mailan</b>: Kontuz! 90 segundu besterik ez dituzu irabazteko.</li>
+            </ul>
+        </div>
+        <button class="menu-btn" onclick="startGame(1)">1. Maila: Hasierakoa (Zatiki propioak)</button>
+        <button class="menu-btn" onclick="startGame(2)">2. Maila: Ertaina</button>
+        <button class="menu-btn" onclick="startGame(3)">3. Maila: Aurreratua (Mistoak)</button>
+        <button class="menu-btn" onclick="startGame(4)" style="border-color: var(--gold); color: var(--gold);">4. Maila: Aditua (⏱️ 1:30)</button>
+    </div>
+
+    <div id="battle-screen" class="screen">
+        <div id="timer-container" style="display:none;">DENBORA: <span id="timer">01:30</span></div>
+        <div class="battle-header">
+            <div class="character">
+                <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/08fe77d3-d9f4-4359-a9e8-ecc9c361411a/dejk43e-000c5c96-2de4-46b5-8e94-62c3ee0d387b.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi8wOGZlNzdkMy1kOWY0LTQzNTktYTllOC1lY2M5YzM2MTQxMWEvZGVqazQzZS0wMDBjNWM5Ni0yZGU0LTQ2YjUtOGU5NC02MmMzZWUwZDM4N2IuanBnIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.DJKCZIQiM0NbzsO5tgDsWKBE8wnekYmCreQ-Z6AOGQg" class="char-img" alt="Heroia">
+                <div style="font-weight: bold; margin: 5px 0;">EREN YEAGER</div>
+                <div class="hp-bar"><div id="hp-player" class="hp-fill"></div></div>
+            </div>
+            <div class="character">
+                <img id="enemy-img" src="" class="char-img" alt="Titana">
+                <div id="enemy-name" style="font-weight: bold; margin: 5px 0; color: #e74c3c;">TITANA</div>
+                <div class="hp-bar"><div id="hp-enemy" class="hp-fill"></div></div>
+            </div>
+        </div>
+        <div class="arena">
+            <div id="left-side"></div>
+            <div class="vs">vs</div>
+            <div id="right-side"></div>
+        </div>
+        <div class="controls">
+            <div class="main-controls">
+                <button class="btn-choice" onclick="handleChoice('<')"><</button>
+                <button class="btn-choice" onclick="handleChoice('=')">=</button>
+                <button class="btn-choice" onclick="handleChoice('>')">></button>
+            </div>
+            <button class="btn-back" onclick="goToHome()">Menura itzuli</button>
+        </div>
+        <div id="msg"></div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2 id="result-title"></h2>
+        <p id="result-text" style="font-size: 1.5rem;"></p>
+        <button class="menu-btn" onclick="goToHome()" style="max-width: 300px; margin: 30px auto;">Itzuli Menura</button>
+    </div>
+
+<script>
+    let playerHP, enemyHP, currentLevel, timerInterval, timeLeft;
+    let valLeft, valRight;
+    let fixedHeroValue = null;
+
+    const DATA = {
+        1: { name: "TITÁN COMÚN", img: "https://assets.thestoryshack.com/tools/large-titan-sighted-scenario-generator-attack-on-titan.jpg" },
+        2: { name: "TITÁN DE ATAQUE", img: "https://assets.thestoryshack.com/tools/large-titan-type-ability-generator-attack-on-titan.jpg" },
+        3: { name: "TITÁN COLOSAL", img: "https://assets.thestoryshack.com/tools/large-attack-on-titan-name-generator.jpg" },
+        4: { name: "EREN YEAGER (TITANA)", img: "https://img.goodfon.com/original/1920x1194/4/31/shingeki-no-kyojin-ataka-titanov-art-titan-eren-ieger-levi.jpg" }
+    };
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+    }
+
+    function startGame(level) {
+        currentLevel = level;
+        playerHP = 100; enemyHP = 100;
+        fixedHeroValue = null;
+        showScreen('battle-screen');
+        document.getElementById('enemy-name').innerText = DATA[level].name;
+        document.getElementById('enemy-img').src = DATA[level].img;
+        document.getElementById('msg').innerText = "";
+        
+        if (level === 1) {
+            // Nivel 1: Fracción propia (n < d)
+            let d = Math.floor(Math.random() * 8) + 3; 
+            let n = Math.floor(Math.random() * (d - 1)) + 1;
+            fixedHeroValue = { n, d, type: 'frac', v: n / d };
+        } else if (level === 2) {
+            let v = parseFloat((Math.random() * 1.5 + 0.1).toFixed(2));
+            fixedHeroValue = { v, type: 'dec' };
+        }
+
+        clearInterval(timerInterval);
+        if (level === 4) {
+            document.getElementById('timer-container').style.display = 'block';
+            startTimer(90);
+        } else {
+            document.getElementById('timer-container').style.display = 'none';
+        }
+        updateUI();
+        nextRound();
+    }
+
+    function startTimer(seconds) {
+        timeLeft = seconds;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishGame(false, "DENBORA AMAITU DA! Titana azkarragoa izan da.");
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        document.getElementById('timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function renderValue(valObj, elementId) {
+        const el = document.getElementById(elementId);
+        if (valObj.type === 'frac') {
+            el.innerHTML = `<div class="fraccion"><div>${valObj.n}</div><div class="divisor"></div><div>${valObj.d}</div></div>`;
+        } else {
+            el.innerHTML = `<div>${valObj.v.toFixed(2).replace('.', ',')}</div>`;
+        }
+    }
+
+    function generateCloseValue(baseValue) {
+        let diff = (Math.random() * 0.6) - 0.3;
+        let newValue = baseValue + diff;
+        if (newValue < 0.1) newValue = 0.1;
+        return parseFloat(newValue.toFixed(2));
+    }
+
+    function nextRound() {
+        let left, right;
+
+        const generateFrac = (allowImproper = true) => {
+            let d = Math.floor(Math.random() * 10) + 2;
+            let n;
+            if (!allowImproper) {
+                n = Math.floor(Math.random() * (d - 1)) + 1;
+            } else {
+                // Puede ser propia o impropia
+                n = Math.floor(Math.random() * (d * 2)) + 1;
+            }
+            return { n, d, type: 'frac', v: n / d };
+        };
+
+        if (currentLevel === 1) {
+            left = fixedHeroValue;
+            right = { v: generateCloseValue(left.v), type: 'dec' };
+        } else if (currentLevel === 2) {
+            left = fixedHeroValue;
+            let target = generateCloseValue(left.v);
+            let d = Math.floor(Math.random() * 10) + 2;
+            let n = Math.round(target * d);
+            right = { n, d, type: 'frac', v: n / d };
+        } else {
+            const isLeftFrac = Math.random() > 0.5;
+            // Niveles 3 y 4 permiten fracciones impropias
+            if (isLeftFrac) {
+                left = generateFrac(true);
+                right = { v: generateCloseValue(left.v), type: 'dec' };
+            } else {
+                right = generateFrac(true);
+                left = { v: generateCloseValue(right.v), type: 'dec' };
+            }
+        }
+
+        valLeft = left.v; valRight = right.v;
+        renderValue(left, 'left-side');
+        renderValue(right, 'right-side');
+    }
+
+    function handleChoice(choice) {
+        let correct = Math.abs(valLeft - valRight) < 0.01 ? '=' : (valLeft < valRight ? '<' : '>');
+        const msgDiv = document.getElementById('msg');
+        
+        if (choice === correct) {
+            enemyHP -= 20;
+            msgDiv.innerText = "¡TATAKAE! Zuzen ibili zara!";
+            msgDiv.style.color = varColor('--player-color');
+        } else {
+            playerHP -= 25;
+            msgDiv.innerText = "¡KONTUZ! Kolpe bat jaso duzu!";
+            msgDiv.style.color = varColor('--enemy-color');
+            document.getElementById('battle-screen').classList.add('shake');
+            setTimeout(() => document.getElementById('battle-screen').classList.remove('shake'), 500);
+        }
+        
+        updateUI();
+        if (enemyHP <= 0) finishGame(true, "Ederto! Titana garaitua izan da.");
+        else if (playerHP <= 0) finishGame(false, "ERORITAKOA. Erenek ezin izan du gehiago.");
+        else setTimeout(() => { msgDiv.innerText = ""; nextRound(); }, 1000);
+    }
+
+    function finishGame(win, text) {
+        clearInterval(timerInterval);
+        const title = document.getElementById('result-title');
+        title.innerText = win ? "Ederto!" : "GALDU DUZU...";
+        title.style.color = win ? varColor('--player-color') : varColor('--enemy-color');
+        document.getElementById('result-text').innerText = text;
+        setTimeout(() => showScreen('result-screen'), 600);
+    }
+
+    function updateUI() {
+        document.getElementById('hp-player').style.width = Math.max(0, playerHP) + "%";
+        document.getElementById('hp-enemy').style.width = Math.max(0, enemyHP) + "%";
+    }
+
+    function goToHome() { 
+        clearInterval(timerInterval);
+        showScreen('home-screen'); 
+    }
+    function varColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(name); }
+</script>
+</body>
+</html>
